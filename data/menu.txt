@@ -1,0 +1,32 @@
+Molpe Burgers - Menu
+
+--- Classic Burgers ---
+Classic Beef Burger - LKR 1800
+A juicy beef patty with lettuce, tomato, onion, pickles, and our special Molpe sauce.
+
+Classic Chicken Burger - LKR 1650
+A grilled chicken breast with lettuce, tomato, and mayo.
+
+Classic Veggie Burger - LKR 1400
+A delicious vegetable patty with lettuce, tomato, and a tangy yogurt sauce.
+
+--- Signature Burgers ---
+The Negombo Heat - LKR 2200
+A spicy beef patty with chili relish, jalapenos, melted cheese, and sriracha mayo. For those who like it hot!
+
+The Lagoon Special - LKR 2400
+A crispy fish fillet burger with tartar sauce, lettuce, and a slice of lime. A tribute to our coastal hometown.
+
+Double Trouble - LKR 2800
+Two beef patties, double cheese, bacon, caramelized onions, and BBQ sauce. A feast in a bun!
+
+--- Sides ---
+French Fries - LKR 600
+Onion Rings - LKR 750
+Cheese Fries - LKR 850
+
+--- Drinks ---
+Coca-Cola - LKR 300
+Sprite - LKR 300
+Iced Milo - LKR 500
+Fresh Lime Juice - LKR 400

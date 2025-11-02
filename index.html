@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Molpe Burgers Chatbot</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* Applying the Poppins font */
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+        /* Bouncing dots animation for typing indicator */
+        .dot-flashing {
+            position: relative;
+            width: 10px;
+            height: 10px;
+            border-radius: 5px;
+            background-color: #9ca3af; /* gray-400 */
+            color: #9ca3af;
+            animation: dotFlashing 1s infinite linear alternate;
+            animation-delay: .5s;
+        }
+        .dot-flashing::before, .dot-flashing::after {
+            content: '';
+            display: inline-block;
+            position: absolute;
+            top: 0;
+        }
+        .dot-flashing::before {
+            left: -15px;
+            width: 10px;
+            height: 10px;
+            border-radius: 5px;
+            background-color: #9ca3af;
+            color: #9ca3af;
+            animation: dotFlashing 1s infinite alternate;
+            animation-delay: 0s;
+        }
+        .dot-flashing::after {
+            left: 15px;
+            width: 10px;
+            height: 10px;
+            border-radius: 5px;
+            background-color: #9ca3af;
+            color: #9ca3af;
+            animation: dotFlashing 1s infinite alternate;
+            animation-delay: 1s;
+        }
+        @keyframes dotFlashing {
+            0% { background-color: #9ca3af; }
+            50%, 100% { background-color: #d1d5db; } /* gray-300 */
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center h-screen">
+
+    <div class="w-full max-w-lg bg-white rounded-2xl shadow-2xl flex flex-col h-[90vh] md:h-[80vh]">
+        <!-- Header -->
+        <div class="bg-indigo-600 text-white p-4 rounded-t-2xl shadow-lg">
+            <h1 class="text-xl font-semibold text-center">Molpe Burgers Bot 🍔</h1>
+        </div>
+
+        <!-- Chat Window -->
+        <div id="chat-window" class="flex-1 p-6 overflow-y-auto">
+            <!-- Bot Welcome Message -->
+            <div class="mb-4 flex justify-start">
+                <div class="bg-gray-200 text-gray-800 p-3 rounded-lg inline-block max-w-sm">
+                    <p>Welcome! Ask me anything about our menu, hours, or promotions.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Typing Indicator (hidden by default) -->
+        <div id="typing-indicator" class="p-6 pt-0" style="display: none;">
+             <div class="flex justify-start">
+                <div class="bg-gray-200 p-4 rounded-lg inline-flex items-center">
+                    <div class="dot-flashing"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Input Form -->
+        <div class="p-4 bg-white border-t border-gray-200 rounded-b-2xl">
+            <form id="chat-form" class="flex items-center space-x-3">
+                <input type="text" id="message-input" placeholder="Ask about our burgers..." class="flex-1 p-3 border rounded-full focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <button type="submit" class="bg-indigo-600 text-white p-3 rounded-full hover:bg-indigo-700 focus:outline-none w-12 h-12 flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-5 h-5">
+                      <path d="M3.105 2.289a.75.75 0 00-.826.95l1.414 4.925A1.5 1.5 0 005.135 9.25h6.115a.75.75 0 010 1.5H5.135a1.5 1.5 0 00-1.442 1.086L2.279 16.76a.75.75 0 00.95.826l16-5.333a.75.75 0 000-1.418l-16-5.333z" />
+                    </svg>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const chatForm = document.getElementById('chat-form');
+        const messageInput = document.getElementById('message-input');
+        const chatWindow = document.getElementById('chat-window');
+        const typingIndicator = document.getElementById('typing-indicator'); // Get the typing indicator
+        const apiUrl = 'http://127.0.0.1:5000/ask';
+
+        chatForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const userMessage = messageInput.value.trim();
+            if (!userMessage) return;
+
+            appendMessage(userMessage, 'user');
+            messageInput.value = '';
+
+            // Show typing indicator
+            typingIndicator.style.display = 'block';
+            chatWindow.scrollTop = chatWindow.scrollHeight;
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question: userMessage }),
+                });
+
+                if (!response.ok) throw new Error('Network response was not ok');
+
+                const data = await response.json();
+                const botMessage = data.answer;
+
+                // Hide typing indicator and display bot's message
+                typingIndicator.style.display = 'none';
+                appendMessage(botMessage, 'bot');
+
+            } catch (error) {
+                console.error('Error:', error);
+                typingIndicator.style.display = 'none';
+                appendMessage('Sorry, I seem to be having some trouble. Please try again in a moment.', 'bot');
+            }
+        });
+
+        function appendMessage(message, sender) {
+            const messageWrapper = document.createElement('div');
+            messageWrapper.classList.add('mb-4', 'flex');
+            
+            let messageElement;
+            if (sender === 'user') {
+                messageWrapper.classList.add('justify-end');
+                messageElement = `<div class="bg-indigo-500 text-white p-3 rounded-lg inline-block max-w-sm"><p>${message}</p></div>`;
+            } else {
+                messageWrapper.classList.add('justify-start');
+                messageElement = `<div class="bg-gray-200 text-gray-800 p-3 rounded-lg inline-block max-w-sm"><p>${message}</p></div>`;
+            }
+
+            messageWrapper.innerHTML = messageElement;
+            chatWindow.appendChild(messageWrapper);
+            chatWindow.scrollTop = chatWindow.scrollHeight;
+        }
+    </script>
+</body>
+</html>
